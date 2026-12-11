@@ -39,6 +39,7 @@ $$
 
 ### Чтение файла и обработка измерений
 
+ 
 <img width="819" height="916" alt="zhoasd drawio" src="https://github.com/user-attachments/assets/b7094d08-d13d-4856-9674-da031e40e27d" />
 
 
@@ -48,13 +49,13 @@ $$
 <img width="1082" height="752" alt="пипиу drawio drawio" src="https://github.com/user-attachments/assets/db5be135-27c4-42e4-b655-05b0721aa08a" />
 
 
-
 ## 2. Реализация программы
 ```c
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <math.h>
-
+#include <locale.h>
+#include "head.h"
 #define MEASUREMENT_COUNT 50
 #define X_MIN 700.0
 #define X_MAX 1300.0
@@ -63,64 +64,28 @@ $$
 
 int main(void)
 {
-    const char *file_name = "data.txt";
+    const char* file_name = "data.txt";
     double values[MEASUREMENT_COUNT];
 
+    setlocale(LC_ALL, "Russian");
     printf("Мониторинг реактора: плотность смеси (вариант 13)\n");
     printf("Допустимый диапазон Q: [%.2f; %.2f]\n\n", Q_MIN, Q_MAX);
 
-    FILE *file = fopen(file_name, "r");
-    if (file == NULL) {
-        fprintf(stderr, "Не удалось открыть %s.\n", file_name);
+    if (!read_measurements(file_name, values, MEASUREMENT_COUNT))
+    {
         return 1;
     }
 
-    for (int index = 0; index < MEASUREMENT_COUNT; ++index) {
-        if (fscanf(file, "%lf", &values[index]) != 1
-            || !(values[index] >= X_MIN && values[index] <= X_MAX)) {
-            fprintf(stderr, "Ошибка чтения X[%d]. Требуется число от %.0f до %.0f.\n",
-                    index, X_MIN, X_MAX);
-            fclose(file);
-            return 1;
-        }
-    }
-
-    char extra;
-    if (fscanf(file, " %c", &extra) != EOF || ferror(file)) {
-        fprintf(stderr, "Файл %s должен содержать ровно %d чисел.\n",
-                file_name, MEASUREMENT_COUNT);
-        fclose(file);
-        return 1;
-    }
-    fclose(file);
-
-    for (int index = 0; index < MEASUREMENT_COUNT; ++index) {
-        double x = values[index];
-        double q;
-
-        if (x < 900.0) {
-            double difference = x - 900.0;
-            q = difference * difference / 400.0 + 10.0;
-        } else if (x <= 1100.0) {
-            q = 3.0 * (x - 1000.0) + 50.0;
-        } else {
-            q = 2.0 * sqrt(x - 1100.0 + 1.0) + 60.0;
-        }
-
-        printf("X[%d] = %.2f кг/м³, Q[%d] = %.2f\n", index, x, index, q);
-        if (q >= Q_MIN && q <= Q_MAX) {
-            printf("Состояние: Нормальное\n\n");
-        }
-        if (q < Q_MIN || q > Q_MAX) {
-            printf("Состояние: Критическое\n\n");
-        }
+    for (int index = 0; index < MEASUREMENT_COUNT; ++index)
+    {
+        double q = calculate_q(values[index]);
+        print_status(index, values[index], q);
     }
 
     return 0;
 }
-```
 
-В Visual Studio откройте `Kursovoi.slnx` и нажмите `Ctrl+F5`. При запуске из терминала используйте корень проекта как рабочую папку. Там находится `data.txt`. Для русских сообщений нужна консоль с кодировкой UTF-8. В Windows её можно переключить командой `chcp 65001`.
+```
 
 ## 3. Результаты работы программы
 
