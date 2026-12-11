@@ -39,11 +39,14 @@ $$
 
 ### Чтение файла и обработка измерений
 
-![Блок-схема чтения файла и обработки измерений](zhoasd.png)
+<img width="819" height="916" alt="zhoasd drawio" src="https://github.com/user-attachments/assets/b7094d08-d13d-4856-9674-da031e40e27d" />
+
 
 ### Расчёт Q и контроль состояния
 
-![Блок-схема расчёта Q и контроля состояния](q-control.png)
+
+<img width="1082" height="752" alt="пипиу drawio drawio" src="https://github.com/user-attachments/assets/db5be135-27c4-42e4-b655-05b0721aa08a" />
+
 
 
 ## 2. Реализация программы
