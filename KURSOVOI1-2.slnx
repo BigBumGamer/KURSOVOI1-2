@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="KURSOVOI1-2/KURSOVOI1-2.vcxproj" />
+</Solution>
